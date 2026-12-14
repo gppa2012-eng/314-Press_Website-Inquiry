@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Inquiry</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input, select, textarea { width: 100%; padding: 0.6rem; margin-top: 0.3rem; font: inherit; box-sizing: border-box; border: 1px solid #bbb; border-radius: 6px; }
+  textarea { min-height: 140px; resize: vertical; }
+  button { margin-top: 1.5rem; padding: 0.7rem 1.4rem; font: inherit; font-weight: 600; background: #1f4e79; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .hp { position: absolute; left: -9999px; }
+  #status { margin-top: 1rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Contact Inquiry</h1>
+<p>We'd love to help with your project! Fill out the information below and we'll get back to you.</p>
+
+<form id="inquiry">
+  <label for="name">Name *</label>
+  <input id="name" name="name" type="text" required autocomplete="name">
+
+  <label for="email">Email *</label>
+  <input id="email" name="email" type="email" required autocomplete="email">
+
+  <label for="phone">Phone (optional)</label>
+  <input id="phone" name="phone" type="tel" autocomplete="tel">
+
+  <label for="organization">Organization (optional)</label>
+  <input id="organization" name="organization" type="text">
+
+  <label for="type">What is this about? *</label>
+  <select id="type" name="type" required>
+    <option value="">Choose one</option>
+    <option>Publishing</option>
+    <option>Writing support</option>
+    <option>Technology support</option>
+    <option>Academic support</option>
+    <option>Other</option>
+  </select>
+
+  <label for="message">Tell us about your project. *</label>
+  <textarea id="message" name="message" required></textarea>
+
+  <!-- Honeypot: hidden from people, bots tend to fill it in -->
+  <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <button type="submit" id="submit">Send</button>
+  <div id="status" role="status"></div>
+</form>
+
+<script>
+  // Paste the Web app URL from Apps Script (Deploy > Manage deployments) here.
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycby2zbfjIRC689OTKNwFEMDYbBEFIUtVzvlV3GNiyRiDRgK-Jo_gSqxqPUScV5OkBBh7bQ/exec';
+
+  const form = document.getElementById('inquiry');
+  const status = document.getElementById('status');
+  const button = document.getElementById('submit');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.textContent = 'Sending...';
+
+    try {
+      // no-cors: Apps Script can't return readable responses to other sites,
+      // so a successful send is assumed once the request completes.
+      await fetch(ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: new URLSearchParams(new FormData(form))
+      });
+      form.reset();
+      status.textContent = 'Thank you. Your message has been sent.';
+    } catch (err) {
+      status.textContent = 'Something went wrong. Please try again or email me directly.';
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
